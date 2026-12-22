@@ -84,7 +84,13 @@ compliance: [none]              # none | pci-dss | gdpr | rbi | hipaa | ...
 git:                            # §6.7 commit policy
   main_branch: main
   item_branch: feature/<ITEM-ID>  # fix/<ITEM-ID> for BUG, hotfix/<ITEM-ID> for HOTFIX
-  remote: null                  # e.g. origin; null = local only
+  remote: null                  # e.g. origin; null = local only. Single-remote shorthand.
+  remotes: []                   # multi-remote projects (e.g. a personal fork alongside
+                                 # the shared org remote): list every remote that must
+                                 # carry every push. Ignored when `remote` is set;
+                                 # set at most one of `remote` / `remotes`.
+  push_to: null                 # null = push to all of `remotes`; or a subset, e.g.
+                                 # [origin] to hold back a fork during a spike
   push: on_commit               # on_commit | on_approval | never (approvals are always pushed unless never)
   checkpoint_min: 30            # dev agents commit at least this often while working
 
