@@ -588,6 +588,14 @@ and tags only), or `never`. **Approval commits (C1) are pushed immediately**
 under every setting except `never`, so the approval record is safe
 off-machine. A failed push is retried, then escalated. It is never ignored.
 
+When more than one remote is configured (`git.remotes`, a personal fork
+alongside the shared org remote is the common case), every push in this
+section means **all of them**, in list order, unless `git.push_to` narrows
+it. A branch that exists on one remote but not another is exactly the kind
+of drift the start-up check (above) exists to catch — don't assume a
+branch is shared just because it's pushed somewhere. State and approval
+records always name which remote(s) actually hold the commit they refer to.
+
 #### Never
 
 Force-push or rewrite history on the main branch; amend or rebase another
@@ -602,6 +610,21 @@ On every start, the Orchestrator runs `git status`. If the tree is dirty
 `wip(<ID>): recovered from <RUN-ID>` on the right branch, records a
 `decision` event, and only then continues. If it can't tell who owns the
 changes, it escalates instead of guessing.
+
+It also checks that the checkout it is running in is actually current,
+**before** trusting anything in `board/state.json` or an item's `item.md`:
+run `git branch --show-current` and `git worktree list`, and if
+`git.remote` is set, `git fetch` and compare the current branch's tip
+against every configured remote's matching branch. A separate worktree or
+clone of the same repo, or a stale local branch that a teammate or an
+earlier session already advanced and merged elsewhere, makes every record
+in this checkout's own `.sdlc/` directory misleading rather than merely
+stale — items can show as open that are already `RELEASED` on the branch
+that actually matters. If the Orchestrator finds its current branch is
+behind, or a sibling worktree/branch for the same item exists and is
+further along, it stops and asks a human which branch is the real system
+of record before doing any further bookkeeping, rather than silently
+re-deriving status from the checkout it happens to be in.
 
 #### Archiving
 
@@ -1011,7 +1034,13 @@ delivery:                       # 3.3–3.8
 git:                            # 6.7
   main_branch: main
   item_branch: feature/<ITEM-ID>  # fix/<ITEM-ID> for BUG, hotfix/<ITEM-ID> for HOTFIX
-  remote: origin                # or null for local-only
+  remote: origin                # single-remote shorthand; or null for local-only
+  remotes: [origin]             # multi-remote projects (e.g. a personal fork
+                                 # alongside the shared org remote): list every
+                                 # remote that must carry every push. Ignored
+                                 # when `remote` is set; set at most one of the two.
+  push_to: null                 # null = push to all of `remotes`; or a subset,
+                                 # e.g. [origin] to hold back a fork during a spike
   push: on_commit               # on_commit | on_approval | never
   checkpoint_min: 30            # a dev agent commits at least this often while working
 tracing:

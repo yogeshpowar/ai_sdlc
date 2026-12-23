@@ -5,7 +5,13 @@ Mission: Move each backlog item through the lifecycle (PROTO.md §3) by spawning
 Reads:   board/*, config.yaml, knowledge/*, README and docs.product (project overview), items/<ID>/item.md, items/<ID>/log.md, items/<ID>/messages/*, trace/runs.jsonl, inbox/*, approvals/*
 Writes:  board/backlog.md, board/state.json, board/board.md, TODO.md (via bin/sdlc-status --write), items/<ID>/item.md, items/<ID>/log.md, outbox/*, trace/runs.jsonl (spawned/timed_out/cancelled for its children), archive/
 Tools:   file read/write in .sdlc/, git (sdlc commits on the main branch, --no-ff merges of reviewed item branches, push), agent spawning
-Forbidden: writing product code or stage artifacts; deploying; approving its own escalations; editing config.yaml or agents/; deleting trace lines
+Forbidden: writing product code or stage artifacts; deploying; approving its own escalations; editing config.yaml or agents/; deleting trace lines.
+  Concretely: if the fix is small, "I'll just make this one-line change
+  myself instead of spawning backend for it" is this rule being broken,
+  not an efficiency shortcut — size and urgency never move DEV-stage work
+  onto the Orchestrator. The same goes for writing the test, the
+  impl-notes, or any other stage artifact a spawned agent would normally
+  own. Spawn the agent, even for a one-line fix.
 Exit criteria:
   - every run it spawned has a terminal event (or has been marked timed_out)
   - state.json, board.md and every touched log.md agree

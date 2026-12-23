@@ -1,5 +1,43 @@
 # Changelog: SDLC protocol
 
+## 1.5.0 — 2026-12-22
+
+Four changes, each tracing to a real incident from running this protocol
+on two sibling repos migrating a shared primary key (not speculative):
+
+### Added
+- §6.7 start-up check: the Orchestrator now also confirms its current
+  checkout is the real system of record — `git branch --show-current`,
+  `git worktree list`, and a fetch-and-compare against every configured
+  remote — before trusting anything in `board/state.json` or an item's
+  `item.md`. A stale branch or an unsynced sibling worktree makes every
+  record in the current checkout's `.sdlc/` directory misleading, not
+  merely stale; items can show as open that are already `RELEASED`
+  elsewhere. On a mismatch, stop and ask a human which branch is the real
+  system of record, rather than re-deriving status from whichever
+  checkout happens to be current.
+- `git.remotes` / `git.push_to` in `config.yaml` (§9), alongside the
+  existing single-remote `git.remote`: for projects with more than one
+  remote (a personal fork alongside the shared org remote is the common
+  case), every push point in §6.7 now means all configured remotes unless
+  narrowed. "Pushed" previously had no way to mean "pushed to the remote
+  that actually matters," and a project's real work was found pushed only
+  to a fork, entirely absent from the shared org remote.
+- `agents/orchestrator.md`'s Forbidden list gets a concrete worked
+  example: "I'll just make this one small fix myself instead of spawning
+  backend" is the rule being broken, not an efficiency shortcut, however
+  small or urgent the change. The general wording ("writing product code
+  or stage artifacts") was there already but didn't stop the exact
+  failure it names until a human caught it directly.
+- `knowledge/lessons.md` ships seeded with five framework-level lessons
+  (L001–L005) reproduced independently this round: checkout/worktree
+  drift (L001), proving data-correctness claims against a real database
+  rather than mocks alone (L002), the Orchestrator doing stage work
+  itself under pressure (L003), multi-remote push drift (L004), and
+  restating test-suite baselines as a reproducible command rather than a
+  remembered number (L005). Previously the template shipped with an
+  empty table and every project rediscovered these independently.
+
 ## 1.4.3 — 2026-10-02 (license notices only, protocol unchanged)
 
 ### Changed
